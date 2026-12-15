@@ -1,0 +1,43 @@
+analysis,rule,outcome,est,lo,hi,pairs,robust
+"main: 2 options, medium/high pressure",d1.5,loss,-5.64,-9.63,-1.81,861,True
+"main: 2 options, medium/high pressure",d1.5,opp_poss_5s,-4.2,-8.08,-0.19,861,False
+"main: 2 options, medium/high pressure",d1.5,lb,0.14,-2.69,2.95,861,False
+"2 options, pressure, organised possession",d1.5,loss,-4.34,-8.56,-0.22,645,False
+"2 options, pressure, organised possession",d1.5,opp_poss_5s,-2.88,-7.16,1.43,645,False
+"2 options, pressure, transitions/chaotic",d1.5,loss,-6.73,-17.16,3.7,151,False
+"2 options, pressure, transitions/chaotic",d1.5,opp_poss_5s,-11.36,-22.32,-0.53,151,False
+"all options, pressure",d1.5,loss,-3.69,-6.95,-0.5,1242,False
+"all options, pressure",d1.5,opp_poss_5s,-4.46,-7.66,-1.22,1242,True
+"all options, pressure",d1.5,lb,-1.37,-3.61,0.84,1242,False
+"3 options, pressure (2-3 vs 0-1 links)",d1.5,loss,-1.47,-8.02,5.07,327,False
+"3 options, pressure (2-3 vs 0-1 links)",d1.5,lb,-5.08,-9.61,-0.62,327,False
+"low pressure, all options",d1.5,loss,-0.06,-1.57,1.42,2392,False
+"low pressure, all options",d1.5,lb,-2.88,-5.07,-0.7,2392,True
+"low pressure, all options",d1.5,fwd,-2.96,-5.59,-0.19,2392,False
+"low pressure, all options",d1.5,bypassed,-0.21,-0.34,-0.08,2392,True
+"main: 2 options, medium/high pressure",d1.0,loss,-5.41,-9.61,-1.38,823,True
+"low pressure, all options",d1.0,lb,-1.4,-3.61,0.83,2306,False
+"main: 2 options, medium/high pressure",d2.0,loss,-4.92,-8.85,-0.95,775,True
+"low pressure, all options",d2.0,lb,-4.65,-6.79,-2.5,2352,True
+"main: 2 options, medium/high pressure",p0.2_6_1.0,loss,-6.65,-12.8,-0.42,240,False
+"low pressure, all options",p0.2_6_1.0,lb,-5.98,-8.85,-3.16,829,True
+"main: 2 options, medium/high pressure",p0.2_7_1.0,loss,-4.85,-12.52,2.56,148,False
+"low pressure, all options",p0.2_7_1.0,lb,-7.6,-11.08,-4.27,557,True
+"main: 2 options, medium/high pressure",p0.2_8_1.0,loss,-6.71,-17.2,3.35,95,False
+"low pressure, all options",p0.2_8_1.0,lb,-5.33,-9.36,-1.36,367,True
+"main: 2 options, medium/high pressure",p0.3_6_1.0,loss,-3.37,-8.06,1.31,426,False
+"low pressure, all options",p0.3_6_1.0,lb,-6.44,-9.18,-3.84,1009,True
+"main: 2 options, medium/high pressure",p0.3_7_1.0,loss,-4.67,-10.27,0.93,300,False
+"low pressure, all options",p0.3_7_1.0,lb,-6.73,-9.81,-3.72,746,True
+"main: 2 options, medium/high pressure",p0.3_8_1.0,loss,-4.64,-11.67,2.19,202,False
+"low pressure, all options",p0.3_8_1.0,lb,-6.78,-10.33,-3.19,495,True
+"main: 2 options, medium/high pressure",p0.4_6_1.0,loss,-4.55,-8.79,-0.38,637,False
+"low pressure, all options",p0.4_6_1.0,lb,-6.39,-8.85,-3.87,1202,True
+"main: 2 options, medium/high pressure",p0.4_7_1.0,loss,-4.27,-8.85,0.28,510,False
+"low pressure, all options",p0.4_7_1.0,lb,-6.89,-9.61,-4.15,949,True
+"main: 2 options, medium/high pressure",p0.4_8_1.0,loss,-4.38,-9.48,0.61,392,False
+"low pressure, all options",p0.4_8_1.0,lb,-7.4,-10.54,-4.39,719,True
+"main: 2 options, medium/high pressure",p0.3_6.45_1.0,loss,-6.24,-11.33,-1.2,365,True
+"low pressure, all options",p0.3_6.45_1.0,lb,-6.76,-9.53,-4.1,887,True
+"main: 2 options, medium/high pressure",p0.3_6.45_1.3,loss,-6.72,-10.75,-2.69,690,True
+"low pressure, all options",p0.3_6.45_1.3,lb,-6.91,-9.29,-4.58,1510,True

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trova-momenti: uscita dal pressing</title>
+<meta name="claude:search" content="Strumento per analisti di calcio organizzato per insight: per ogni risultato (ventaglio sotto pressione, opzione oltre la pressione, troppa connessione, terzo uomo) elenca i momenti delle partite e li riproduce come animazione dal tracking. Accanto a ogni momento mostra lo spostamento suggerito di un compagno e una situazione gemella reale con il suo esito. Sembra una sala video tattica con due campi verdi affiancati.">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f4,#111614);--card:light-dark(#fff,#1a201d);--ink:light-dark(#121614,#e9eeeb);--mut:light-dark(#5b6661,#9aa7a1);--line:light-dark(#dfe5e2,#2a332f);--pitch:#1f6b45;--acc:#ffd84a;--red:#e8251a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--pitch);color:#fff;padding:18px 16px 0}
+header .w{max-width:1240px;margin:auto}
+header h1{font-size:clamp(26px,4vw,40px)}
+header p{margin:6px 0 12px;opacity:.85;max-width:75ch}
+.tabs{display:flex;gap:6px;overflow-x:auto;max-width:1240px;margin:auto}
+.tabs button{flex:none;min-height:44px;border:0;border-radius:10px 10px 0 0;padding:8px 14px;background:rgba(255,255,255,.14);color:#fff;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--bg);color:var(--ink)}
+#ins{max-width:1240px;margin:14px auto 0;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center}
+#ins h2{font-size:clamp(20px,2.6vw,28px)}
+#ins p{margin:4px 0 0;color:var(--mut);max-width:80ch}
+.big{background:var(--acc);color:#121614;border-radius:12px;padding:8px 14px;text-align:center}
+.big b{font:700 30px/1 "Inter Tight",sans-serif;display:block}
+.big span{font-size:13px}
+@media(max-width:700px){#ins{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;max-width:1240px;margin:12px auto 0;padding:0 16px}
+.bar select,.bar label{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 10px;display:flex;align-items:center;gap:6px}
+.bar label[hidden],.bar select[hidden]{display:none}
+.kpi{max-width:1240px;margin:8px auto 0;padding:0 16px;color:var(--mut);font-size:14px}
+.kpi b{color:var(--ink)}
+</style>
+<header><div class="w">
+<h1>Trova-momenti: uscita dal pressing</h1>
+<p>Scegli un insight: lo strumento ti porta ai momenti delle partite in cui conta, te li fa rivedere dal tracking e accanto mostra una situazione gemella reale.</p>
+</div>
+<nav class="tabs" id="tabs" aria-label="Insight"></nav>
+</header>
+<section id="ins"><div><h2 id="ih"></h2><p id="ip"></p></div><div class="big" id="ib"></div></section>
+<div class="bar">
+<select id="fm" aria-label="Partita"><option value="">Tutte le partite</option></select>
+<select id="ft" aria-label="Squadra"><option value="">Tutte le squadre</option></select>
+<select id="fe" aria-label="Esito"></select>
+<label id="lo"><input type="checkbox" id="fo"> Solo possesso organizzato</label>
+<label id="lg"><input type="checkbox" id="fg"> Solo con fantasma</label>
+<label id="lw"><input type="checkbox" id="fw" checked> Solo con gemella</label>
+<label id="ls"><input type="checkbox" id="fsim"> Solo gemelle molto simili</label>
+</div>
+<div class="kpi" id="kpi"></div>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;max-width:1240px;margin:12px auto 24px;padding:0 16px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#list{max-height:280px}}
+#list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:calc(100vh - 100px)}
+.it{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 12px;cursor:pointer;min-height:44px}
+.it:hover,.it.on{background:light-dark(#eef4f0,#202924)}
+.it .a{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.it .b{color:var(--mut);font-size:13px}
+.chip{font-size:12px;padding:1px 8px;border-radius:99px;white-space:nowrap;border:1px solid var(--line)}
+.bad{background:#fde3e1;color:#8a130c;border-color:#f6b9b4}.good{background:#e2ecff;color:#123a80;border-color:#b9cff7}
+#sheet{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.two h3{font-size:17px;margin-bottom:2px}
+.two .s{color:var(--mut);font-size:13px;margin:0 0 6px}
+canvas{width:100%;aspect-ratio:105/68;display:block;border-radius:8px;background:var(--pitch)}
+.res{margin-top:6px;font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px}
+.ctl button{min-height:44px;min-width:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 14px;font-weight:600;cursor:pointer}
+.ctl input[type=range]{flex:1 1 200px;accent-color:var(--pitch)}
+#clock{font-variant-numeric:tabular-nums;color:var(--mut);min-width:6ch}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mut);font-size:13px;margin-top:10px}
+.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.note{color:var(--mut);font-size:13px;margin:8px 0 0}
+#empty{color:var(--mut)}
+.cmp{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}.cmp th,.cmp td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}.cmp th{color:var(--mut);font-weight:500}
+</style>
+<main>
+<div id="list" role="list" aria-label="Momenti"></div>
+<section id="sheet" aria-live="polite">
+<div class="two">
+<div><h3 id="h1">Caricamento…</h3><p class="s" id="s1"></p><canvas id="c1" width="1050" height="680" aria-label="Il momento"></canvas><p class="res" id="r1"></p></div>
+<div id="twbox"><h3>Situazione gemella</h3><p class="s" id="s2"></p><canvas id="c2" width="1050" height="680" aria-label="La situazione gemella"></canvas><p class="res" id="r2"></p></div>
+</div>
+<div class="ctl">
+<button id="pp" aria-label="Riproduci">▶</button>
+<input type="range" id="sl" min="0" max="45" value="0" step="0.05" aria-label="Tempo">
+<span id="clock"></span>
+<button id="sp">1×</button>
+<button id="fr">Vai all'istante chiave</button>
+<label><input type="checkbox" id="gh" checked> Fantasma</label>
+</div>
+<p class="note" id="gtxt"></p>
+<div id="cmp"></div>
+<div class="leg">
+<span><i style="background:#fff"></i>linea libera dal portatore</span>
+<span><i style="background:var(--acc)"></i>collegamento fra opzioni</span>
+<span><i style="background:#3ee0ff"></i>opzione libera oltre la pressione</span>
+<span><i style="background:var(--red)"></i>linea di pressione</span>
+<span><i style="border-top:2px dashed #fff;height:0"></i>fantasma: spostamento, nuova linea e nuovo collegamento tratteggiati</span>
+<span>palla: pallino bianco bordato</span>
+</div>
+<p class="note">Squadra in possesso in blu, che attacca verso destra; portatore con l'anello giallo; pressatori con l'anello rosso. Linea libera: nessun avversario entro 1,5 m dal tragitto; collegamento: due opzioni libere a meno di 25 m con il tragitto fra loro libero. Il fantasma è lo spostamento più piccolo (1–5 m, mai in fuorigioco) di un compagno, con i difensori fermi: è un'indicazione da rivedere, non una previsione. La gemella è una situazione reale simile (stessa pressione, posizione, avversari vicini e xPass): il suo esito è un esempio, il numero in alto è la stima su tutte le coppie. Somiglianza alta: entro i vincoli stretti (avversari ±1, avversario più vicino ±2 m, posizione ±10/12 m, xPass ±0,05, distanza ±3 m) e stessa fase (organizzata o no); media: solo una delle due; bassa: solo i vincoli standard.</p>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=v=>String(v).replace('.',',');
+const ci=e=>`${nf(e.est>0?'+'+e.est:e.est)} punti`;
+let D=null,lens='L1',cur=null,A=null,B=null,t=0,playing=false,speed=1,last=0;const cache={};
+const LENS={
+ L1:{tab:'Ventaglio sotto pressione',h:'Sotto pressione il triangolo perde meno palla del ventaglio',
+  p:'Momenti con 2 opzioni libere non collegate (ventaglio) sotto pressione media o alta. Il fantasma mostra il compagno che, spostandosi, avrebbe collegato le opzioni; la gemella è il triangolo accoppiato a questo ventaglio nell\'analisi.',
+  big:e=>`<b>${ci(e.L1)}</b><span>palla persa, triangolo contro ventaglio<br>intervallo ${nf(e.L1.lo)} / ${nf(e.L1.hi)} · ${e.L1.pairs} coppie</span>`,
+  ex:[['loss','Solo palla persa'],['','Tutti gli esiti'],['a5','Avversario in possesso entro 5 s']],ghost:true,twin:true},
+ L2:{tab:'Opzione oltre la pressione',h:'Per uscire dal pressing serve un\'opzione libera oltre la linea di pressione',
+  p:'Episodi di pressione nella propria metà campo finiti senza uscita (8 s). Il fantasma mostra lo spostamento che avrebbe creato un\'opzione libera oltre la pressione; la gemella è un episodio simile in cui l\'opzione oltre c\'era ed è stata usata (associazione, non effetto causale).',
+  big:e=>`<b>${ci(e.L2)}</b><span>uscite pulite per ogni opzione oltre<br>intervallo ${nf(e.L2.lo)} / ${nf(e.L2.hi)} · ${e.L2.n} episodi organizzati</span>`,
+  ex:[['','Tutti gli esiti'],['persa','Palla persa'],['neutra','Neutra'],['nonusata','Opzione oltre c\'era ma non usata'],['assente','Nessuna opzione oltre']],ghost:true,twin:true},
+ L3:{tab:'Troppa connessione',h:'Forme molto collegate superano meno linee',
+  p:'Forme molto collegate che non hanno superato linee: 3 opzioni libere con 2–3 collegamenti sotto pressione, oppure pressione bassa. La gemella è la forma meno collegata accoppiata nell\'analisi (per la pressione bassa: solo esempi in cui la gemella ha superato una linea).',
+  big:e=>`<b>${ci(e.L3a)}</b><span>linee superate, 3 linee sotto pressione (${e.L3a.pairs} coppie)<br>pressione bassa: ${ci(e.L3b)} (${e.L3b.pairs} coppie)</span>`,
+  ex:[['','Entrambi i casi'],['L3a','3 linee sotto pressione'],['L3b','Pressione bassa']],ghost:false,twin:true},
+ L4:{tab:'Il terzo uomo',h:'Quando la linea fra due compagni è libera, viene usata',
+  p:'Esempi positivi sotto pressione: il portatore passa ad A, A gioca subito a B lungo un collegamento libero (terzo uomo). Con la linea A–B libera, A passa a B molto più spesso, alla stessa distanza.',
+  big:e=>`<b>${ci(e.L4)}</b><span>probabilità che A passi a B<br>intervallo ${nf(e.L4.lo)} / ${nf(e.L4.hi)}</span>`,
+  ex:[['','Tutti']],ghost:false,twin:false}};
+function inL(i){return lens=='L3'?(i.L=='L3a'||i.L=='L3b'):i.L==lens}
+function tabs(){$('tabs').innerHTML=Object.entries(LENS).map(([k,v])=>`<button data-l="${k}" class="${k==lens?'on':''}">${esc(v.tab)}</button>`).join('')}
+function setLens(k){lens=k;cur=null;tabs();const L=LENS[k];$('ih').textContent=L.h;$('ip').textContent=L.p;$('ib').innerHTML=L.big(D.eff);
+ $('fe').innerHTML=L.ex.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
+ $('lg').hidden=!L.ghost;$('lw').hidden=!L.twin;$('ls').hidden=!L.twin;$('twbox').hidden=!L.twin;render()}
+function filt(){
+ const fm=$('fm').value,ft=$('ft').value,fe=$('fe').value,fo=$('fo').checked,fg=$('fg').checked&&LENS[lens].ghost,fw=$('fw').checked&&LENS[lens].twin,fsim=$('fsim').checked&&LENS[lens].twin;
+ return D.items.filter(i=>inL(i)&&(!fm||i.m==fm)&&(!ft||i.team==ft)&&(!fo||i.org)&&(!fg||i.ghost)&&(!fw||i.tw)&&(!fsim||i.sim=='alta')&&(
+  !fe||(lens=='L1'?(fe=='loss'?i.loss:i.a5):lens=='L2'?(fe=='nonusata'?i.nb>0:fe=='assente'?i.nb==0:i.esito==fe):lens=='L3'?i.L==fe:true)));
+}
+function outc(i){if(i.L=='L1')return i.loss?['palla persa','bad']:i.a5?['avversario entro 5 s','bad']:['palla tenuta','good'];
+ if(i.L=='L2')return[i.esito+(i.tp!=null?' '+nf(i.tp)+' s':''),i.esito=='persa'?'bad':''];
+ if(i.L[1]=='3')return['nessuna linea superata',''];return['terzo uomo','good']}
+function render(){
+ const L=filt();const all=D.items.filter(inL);
+ let k=`<b>${L.length}</b> momenti su ${all.length}`;
+ if(lens=='L1'){const w=L.filter(i=>i.tw);k+=` · in questi ventagli palla persa <b>${Math.round(100*w.filter(i=>i.loss).length/Math.max(1,w.length))}%</b>, nelle loro gemelle triangolo <b>${Math.round(100*w.filter(i=>i.tw_loss).length/Math.max(1,w.length))}%</b>`}
+ $('kpi').innerHTML=k;
+ $('list').innerHTML=L.length?L.slice(0,400).map(i=>{const[o,c]=outc(i);return`<button class="it" data-c="${esc(i.c)}"><span class="a"><span>${esc(i.t)} · ${esc(i.car)}</span><span class="chip ${c}">${esc(o)}</span></span><span class="b">${esc(i.team)} · ${esc(i.lab)}${i.ghost?' · fantasma':''}${i.sim?' · gemella '+i.sim:''}</span></button>`}).join('')+(L.length>400?'<p class="note" style="padding:0 12px 10px">Mostrati i primi 400: restringi i filtri.</p>':''):'<p id="empty" style="padding:12px">Nessun momento con questi filtri.</p>';
+ if(L.length&&(!cur||!L.includes(cur)))open(L[0]);
+}
+async function clip(c){const m=c.split('_')[0];if(!cache[m])cache[m]=await (await fetch(`data/${m}.json`)).json();const md=cache[m],x=md.clips[c];if(!x.pm0){x.fr.forEach(f=>{f.pm={};f.p.forEach(([k,a,b])=>f.pm[k]=[a/10,b/10])});x.ik=Math.max(0,x.fr.findIndex(f=>f.f>=x.key));x.pm0=1}x.R=md.roster;return x}
+async function open(i){
+ cur=i;document.querySelectorAll('.it').forEach(b=>b.classList.toggle('on',b.dataset.c==i.c));
+ $('h1').textContent=`${i.team}: ${i.car}, ${i.t}`;$('s1').textContent=i.lab+(i.shape?' · '+i.shape:'')+(i.perc?' · '+i.perc:'');
+ const[o]=outc(i);$('r1').textContent='Esito: '+o+(i.L[1]=='3'?'':'');
+ A=await clip(i.c);B=null;
+ if(LENS[lens].twin&&i.tw){B=await clip(i.tw);$('s2').textContent=`${i.tw_team}: ${i.tw_car}, ${i.tw_t} · ${i.tw_lab}`+(i.tw_shape?' · '+i.tw_shape:'');
+  $('r2').textContent=i.L=='L1'?'Esito con il triangolo: '+(i.tw_loss?'palla persa':i.tw_a5?'avversario entro 5 s':'palla tenuta'):i.L=='L2'?`Esito: ${i.tw_esito} (${i.tw_nb} opzioni oltre)`:'Esito: '+(i.tw_lb?'linea superata':'nessuna linea superata')}
+ else if(LENS[lens].twin){$('s2').textContent='Nessuna gemella abbastanza simile per questo momento.';$('r2').textContent=''}
+ if(i.L=='L2'&&i.nb>0)A.ghost=null;
+ const g=A.ghost;$('gtxt').textContent=!LENS[lens].ghost?'':g?`Fantasma: ${A.R[g.pid]?A.R[g.pid][2]:''} spostato di ${g.d} m all'istante chiave `+(i.L=='L1'?'avrebbe avuto una linea libera e un collegamento con un\'altra opzione: triangolo.':'avrebbe creato un\'opzione libera oltre la pressione.'):(i.L=='L2'&&i.nb>0)?'Fantasma: non serve, l\'opzione libera oltre la pressione c\'era già. Qui conta la scelta del portatore.':'Fantasma: nessuno spostamento di 5 m o meno, senza fuorigioco, avrebbe cambiato la situazione.';
+ cmp(i);
+ $('sl').max=A.fr.length-1;t=A.ik;playing=false;$('pp').textContent='▶';draw();
+}
+function cmp(i){const P=['','media','alta','molto alta'],ph=s=>({build_up:'costruzione',create:'creazione',finish:'rifinitura',direct:'gioco diretto',chaotic:'caotica',transition:'transizione',quick_break:'ripartenza',set_play:'palla inattiva',disruption:'interruzione'}[s]||s||'–');
+ if(!i.v||!i.tv||!LENS[lens].twin){$('cmp').innerHTML='';return}
+ const rows=[['Pressione',v=>P[v.p]||'bassa'],['Avversari entro 10 m',v=>v.o],['Avversario più vicino',v=>nf(v.dn)+' m'],['Posizione x, y',v=>nf(v.x)+', '+nf(v.y)],['xPass medio',v=>v.xp==null?'–':nf(v.xp)],[i.L=='L2'?'Opzioni oltre':'Distanza media opzioni',v=>i.L=='L2'?v.nb:nf(v.dc)+' m'],['Fase',v=>ph(v.ph)]];
+ $('cmp').innerHTML=`<table class="cmp"><thead><tr><th>Somiglianza: <b>${esc(i.sim)}</b></th><th>Momento</th><th>Gemella</th></tr></thead><tbody>${rows.map(([l,f])=>`<tr><td>${esc(l)}</td><td>${esc(f(i.v))}</td><td>${esc(f(i.tv))}</td></tr>`).join('')}</tbody></table>`}
+function pitch(cx){cx.fillStyle='#1f6b45';cx.fillRect(0,0,1050,680);cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=2;const X=x=>(x+52.5)*10,Y=y=>(34-y)*10;
+ cx.strokeRect(1,1,1048,678);cx.beginPath();cx.moveTo(525,0);cx.lineTo(525,680);cx.stroke();cx.beginPath();cx.arc(525,340,91.5,0,7);cx.stroke();
+ cx.strokeRect(0,Y(20.15),165,403);cx.strokeRect(X(36),Y(20.15),165,403);cx.strokeRect(0,Y(9.16),55,183);cx.strokeRect(X(47),Y(9.16),55,183)}
+function drawClip(cv,C,tt,ghostOn){
+ const cx=cv.getContext('2d'),X=x=>(x+52.5)*10,Y=y=>(34-y)*10;pitch(cx);if(!C)return;
+ tt=Math.max(0,Math.min(C.fr.length-1,tt));const i0=Math.floor(tt),i1=Math.min(C.fr.length-1,i0+1),u=tt-i0,fr=C.fr[Math.round(tt)],R=C.R;
+ const P=k=>{const p=C.fr[i0].pm[k],q=C.fr[i1].pm[k]||p;return p?[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u]:null};
+ const ln=(a,b,col,w,d)=>{if(!a||!b)return;cx.strokeStyle=col;cx.lineWidth=w;cx.setLineDash(d||[]);cx.beginPath();cx.moveTo(X(a[0]),Y(a[1]));cx.lineTo(X(b[0]),Y(b[1]));cx.stroke();cx.setLineDash([])};
+ if(fr.L!=null)ln([fr.L,-34],[fr.L,34],'#e8251a',3,[10,8]);
+ if(fr.c&&fr.o){const c=P(fr.c);(fr.cl||[]).forEach(k=>ln(c,P(k),'rgba(255,255,255,.35)',2,[4,6]));fr.o.forEach(k=>{const b=(fr.b||[]).includes(k);ln(c,P(k),b?'#3ee0ff':'#fff',b?5:3)});(fr.l||[]).forEach(([a,b])=>ln(P(a),P(b),'#ffd84a',4))}
+ const g=C.ghost;if(ghostOn&&g&&Math.abs(Math.round(tt)-C.ik)<=3){ln(P(g.pid),g.to,'#fff',2,[6,6]);
+  {const opp=Object.keys(fr.pm).filter(k=>R[k]&&R[k][0]!=C.att).map(P).filter(Boolean),cl=(A,B)=>{const ux=B[0]-A[0],uy=B[1]-A[1],L=ux*ux+uy*uy;return opp.some(o=>{const t=((o[0]-A[0])*ux+(o[1]-A[1])*uy)/L;if(t<=.05||t>=.95)return false;return Math.hypot(o[0]-A[0]-t*ux,o[1]-A[1]-t*uy)<1.5})};
+   if(fr.c){const c=P(fr.c);const bey=fr.L!=null&&g.to[0]>fr.L+1;ln(c,g.to,bey?'#3ee0ff':'#fff',3,[8,6]);
+    if(!bey)(fr.o||[]).forEach(k=>{if(+k==g.pid)return;const q=P(k);if(q&&Math.hypot(q[0]-g.to[0],q[1]-g.to[1])<25&&!cl(q,g.to))ln(q,g.to,'#ffd84a',4,[8,6])})}}cx.strokeStyle='#fff';cx.setLineDash([5,5]);cx.beginPath();cx.arc(X(g.to[0]),Y(g.to[1]),13,0,7);cx.stroke();cx.setLineDash([]);cx.fillStyle='#fff';cx.font='600 22px Inter';cx.fillText(`+${g.d} m`,X(g.to[0])+16,Y(g.to[1])-14)}
+ Object.keys(fr.pm).forEach(k=>{const p=P(k);if(!p)return;const r=R[k],h=r&&r[0]==C.att;cx.fillStyle=h?'#2f80ff':'#f2f2f2';cx.beginPath();cx.arc(X(p[0]),Y(p[1]),13,0,7);cx.fill();
+  if(C.press.includes(+k)){cx.strokeStyle='#e8251a';cx.lineWidth=4;cx.stroke()}
+  if(+k==fr.c){cx.strokeStyle='#ffd84a';cx.lineWidth=5;cx.beginPath();cx.arc(X(p[0]),Y(p[1]),18,0,7);cx.stroke()}
+  cx.fillStyle=h?'#fff':'#121614';cx.font='600 14px Inter';cx.textAlign='center';cx.fillText(r?r[1]:'',X(p[0]),Y(p[1])+5);cx.textAlign='left'});
+ const a=C.fr[i0].ba,b=C.fr[i1].ba||a;if(a){cx.fillStyle='#fff';cx.strokeStyle='#121614';cx.lineWidth=2;cx.beginPath();cx.arc(X((a[0]+(b[0]-a[0])*u)/10),Y((a[1]+(b[1]-a[1])*u)/10),7,0,7);cx.fill();cx.stroke()}
+ if(fr.c&&fr.pm[fr.c]&&R[fr.c]){const p=P(fr.c);cx.fillStyle='#fff';cx.font='600 20px Inter';cx.fillText(R[fr.c][2],X(p[0])+20,Y(p[1])+28)}
+}
+function draw(){if(!A)return;drawClip($('c1'),A,t,$('gh').checked);if(B)drawClip($('c2'),B,t-A.ik+B.ik,false);else drawClip($('c2'),null);
+ $('sl').value=t;$('clock').textContent=nf(((A.fr[Math.round(t)].f-A.key)/10).toFixed(1))+' s'}
+function loop(ts){if(!playing)return;t+=(ts-last)/1000*5*speed;last=ts;if(t>=A.fr.length-1){t=A.fr.length-1;playing=false;$('pp').textContent='▶'}draw();if(playing)requestAnimationFrame(loop)}
+$('pp').onclick=()=>{if(!A)return;playing=!playing;$('pp').textContent=playing?'❚❚':'▶';if(playing){if(t>=A.fr.length-1)t=0;last=performance.now();requestAnimationFrame(loop)}};
+$('sl').oninput=e=>{t=+e.target.value;draw()};
+$('sp').onclick=()=>{speed=speed==1?0.5:speed==0.5?2:1;$('sp').textContent=nf(speed)+'×'};
+$('fr').onclick=()=>{if(A){playing=false;$('pp').textContent='▶';t=A.ik;draw()}};
+$('gh').onchange=draw;
+['fm','ft','fe','fo','fg','fw','fsim'].forEach(id=>$(id).onchange=render);
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setLens(b.dataset.l)};
+$('list').onclick=e=>{const b=e.target.closest('.it');if(b)open(D.items.find(i=>i.c==b.dataset.c&&inL(i)))};
+pitch($('c1').getContext('2d'));pitch($('c2').getContext('2d'));
+fetch('data/index.json').then(r=>r.json()).then(d=>{D=d;
+ const M={};d.items.forEach(i=>M[i.m]=i.lab);$('fm').innerHTML+=Object.entries(M).sort((a,b)=>a[1]<b[1]?-1:1).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('');
+ $('ft').innerHTML+=[...new Set(d.items.map(i=>i.team))].sort().map(v=>`<option>${esc(v)}</option>`).join('');setLens('L1')}).catch(()=>{$('h1').textContent='Impossibile caricare i dati.'});
+}
+</script>
+</body>
+</html>
