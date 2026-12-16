@@ -60,11 +60,11 @@ Each insight becomes a **lens** in an interactive page:
 
 For every moment the analyst gets three things:
 1. **Replay:** 9 s of tracking with free lanes, links, pressers and pressure line.
-2. **Ghost:** the smallest move of one teammate (1–5 m, never offside) that links the options or opens an option beyond the press.
+2. **Ghost:** the smallest move of one teammate (1–5 m, never offside, ending unmarked with lanes clear by 2.5 m) that links the options or opens an option beyond the press.
 3. **Twin:** the real matched counterpart, played alongside with its outcome, next to the population estimate.
 
 ![Figure 2](figures/fig2_tool.png)
-*Figure 2. Moment finder, "fan under pressure" lens. Left: a fan that loses the ball; a 1 m move of a third teammate (ghost) would have made him a free option linked to another, forming a triangle. Right: its matched twin, a triangle that keeps the ball.*
+*Figure 2. Moment finder, "fan under pressure" lens. Left: a fan that loses the ball; a 3 m move of a teammate (ghost) gives him a clear lane and a link, forming a triangle. Right: its matched twin, a triangle that keeps the ball.*
 
 **Reactive defenders.** Frozen defenders make the ghost optimistic, so we trained a transformer to predict defenders, seeing attackers and ball up to *t* but defenders only up to *t* − 1 s. On 5 held-out matches:
 - it halves constant-velocity error up to 3 s (2.85 vs 5.83 m), equally on training and unseen matches;

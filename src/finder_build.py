@@ -4,6 +4,7 @@ from multiprocessing import Pool
 from episodes import load_tracking, closed, BASE
 from common import OUT, MATCHES
 PR=json.load(open(f'{OUT}/finder_prep.json')); S=pd.read_parquet(f'{OUT}/finder_snapshots.parquet'); E=pd.read_parquet(f'{OUT}/episodes.parquet').reset_index(drop=True)
+GM=2.5   # ghost margin: after the move, lanes must be free by at least 2.5 m (not just past the 1.5 m threshold)
 DIRS=[np.array([np.cos(a),np.sin(a)]) for a in np.arange(8)*np.pi/4]
 def offside(n,s,opp,ball):
     if s*n[0]<=0: return False
@@ -13,15 +14,16 @@ def offside(n,s,opp,ball):
 def ghost(kind,P,car,tm,s,team,gk,ball,open_,L=None):
     C=np.array(P[car]); opp=np.array([v for k,v in P.items() if team.get(k) not in (tm,None)]); best=None
     for k,v in P.items():
-        if team.get(k)!=tm or k==car or k in gk: continue
+        if team.get(k)!=tm or k==car or (k in gk and kind!='link'): continue
         v=np.array(v)
+        if kind=='link' and np.linalg.norm(v-C)<=35 and not closed(C,v,opp) and not offside(v,s,opp,ball) and any(o!=k and np.linalg.norm(np.array(P[o])-v)<25 and not closed(np.array(P[o]),v,opp) for o in open_):
+            continue   # already a free, linked option where he stands: moving him changes nothing
         for dist in range(1,6):
             for u in DIRS:
                 n=v+dist*u
-                if np.linalg.norm(n-C)>35 or closed(C,n,opp) or offside(n,s,opp,ball): continue
+                if np.linalg.norm(n-C)>35 or closed(C,n,opp,GM) or offside(n,s,opp,ball) or np.linalg.norm(opp-n,axis=1).min()<3: continue   # clearly free lane, unmarked receiver
                 if kind=='link':
-                    if k in open_ and any(o!=k and np.linalg.norm(np.array(P[o])-v)<25 and not closed(np.array(P[o]),v,opp) for o in open_): continue
-                    ok=any(o!=k and np.linalg.norm(np.array(P[o])-n)<25 and not closed(np.array(P[o]),n,opp) for o in open_)
+                    ok=any(o!=k and np.linalg.norm(np.array(P[o])-n)<25 and not closed(np.array(P[o]),n,opp,GM) for o in open_)
                 else:
                     if s*v[0]>L+1 and not closed(C,v,opp): break
                     ok=s*n[0]>L+1
