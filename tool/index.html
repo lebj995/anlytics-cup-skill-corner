@@ -97,6 +97,7 @@ canvas{width:100%;aspect-ratio:105/68;display:block;border-radius:8px;background
 <button id="sp">1×</button>
 <button id="fr">Vai all'istante chiave</button>
 <label><input type="checkbox" id="gh" checked> Fantasma</label>
+<label><input type="checkbox" id="lk"> Linee solo all'istante chiave</label>
 </div>
 <p class="note" id="gtxt"></p>
 <div id="cmp"></div>
@@ -107,6 +108,7 @@ canvas{width:100%;aspect-ratio:105/68;display:block;border-radius:8px;background
 <span><i style="background:var(--red)"></i>linea di pressione</span>
 <span><i style="border-top:2px dashed #fff;height:0"></i>fantasma: spostamento, nuova linea e nuovo collegamento tratteggiati</span>
 <span>palla: pallino bianco bordato</span>
+<span>con "linee solo all'istante chiave" le linee compaiono solo intorno all'istante in cui misuriamo la forma (±0,4 s)</span>
 </div>
 <p class="note">Squadra in possesso in blu, che attacca verso destra; portatore con l'anello giallo; pressatori con l'anello rosso. Linea libera: nessun avversario entro 1,5 m dal tragitto; collegamento: due opzioni libere a meno di 25 m con il tragitto fra loro libero. Il fantasma è lo spostamento più piccolo (1–5 m, mai in fuorigioco) di un compagno, con i difensori fermi: è un'indicazione da rivedere, non una previsione. La gemella è una situazione reale simile (stessa pressione, posizione, avversari vicini e xPass): il suo esito è un esempio, il numero in alto è la stima su tutte le coppie. Somiglianza alta: entro i vincoli stretti (avversari ±1, avversario più vicino ±2 m, posizione ±10/12 m, xPass ±0,05, distanza ±3 m) e stessa fase (organizzata o no); media: solo una delle due; bassa: solo i vincoli standard.</p>
 </section>
@@ -178,13 +180,14 @@ function cmp(i){const P=['','media','alta','molto alta'],ph=s=>({build_up:'costr
 function pitch(cx){cx.fillStyle='#1f6b45';cx.fillRect(0,0,1050,680);cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=2;const X=x=>(x+52.5)*10,Y=y=>(34-y)*10;
  cx.strokeRect(1,1,1048,678);cx.beginPath();cx.moveTo(525,0);cx.lineTo(525,680);cx.stroke();cx.beginPath();cx.arc(525,340,91.5,0,7);cx.stroke();
  cx.strokeRect(0,Y(20.15),165,403);cx.strokeRect(X(36),Y(20.15),165,403);cx.strokeRect(0,Y(9.16),55,183);cx.strokeRect(X(47),Y(9.16),55,183)}
-function drawClip(cv,C,tt,ghostOn){
+function drawClip(cv,C,tt,ghostOn,keyOnly){
  const cx=cv.getContext('2d'),X=x=>(x+52.5)*10,Y=y=>(34-y)*10;pitch(cx);if(!C)return;
  tt=Math.max(0,Math.min(C.fr.length-1,tt));const i0=Math.floor(tt),i1=Math.min(C.fr.length-1,i0+1),u=tt-i0,fr=C.fr[Math.round(tt)],R=C.R;
  const P=k=>{const p=C.fr[i0].pm[k],q=C.fr[i1].pm[k]||p;return p?[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u]:null};
  const ln=(a,b,col,w,d)=>{if(!a||!b)return;cx.strokeStyle=col;cx.lineWidth=w;cx.setLineDash(d||[]);cx.beginPath();cx.moveTo(X(a[0]),Y(a[1]));cx.lineTo(X(b[0]),Y(b[1]));cx.stroke();cx.setLineDash([])};
- if(fr.L!=null)ln([fr.L,-34],[fr.L,34],'#e8251a',3,[10,8]);
- if(fr.c&&fr.o){const c=P(fr.c);(fr.cl||[]).forEach(k=>ln(c,P(k),'rgba(255,255,255,.35)',2,[4,6]));fr.o.forEach(k=>{const b=(fr.b||[]).includes(k);ln(c,P(k),b?'#3ee0ff':'#fff',b?5:3)});(fr.l||[]).forEach(([a,b])=>ln(P(a),P(b),'#ffd84a',4))}
+ const showL=!keyOnly||Math.abs(Math.round(tt)-C.ik)<=2;
+ if(fr.L!=null&&showL)ln([fr.L,-34],[fr.L,34],'#e8251a',3,[10,8]);
+ if(showL&&fr.c&&fr.o){const c=P(fr.c);(fr.cl||[]).forEach(k=>ln(c,P(k),'rgba(255,255,255,.35)',2,[4,6]));fr.o.forEach(k=>{const b=(fr.b||[]).includes(k);ln(c,P(k),b?'#3ee0ff':'#fff',b?5:3)});(fr.l||[]).forEach(([a,b])=>ln(P(a),P(b),'#ffd84a',4))}
  const g=C.ghost;if(ghostOn&&g&&Math.abs(Math.round(tt)-C.ik)<=3){ln(P(g.pid),g.to,'#fff',2,[6,6]);
   {const opp=Object.keys(fr.pm).filter(k=>R[k]&&R[k][0]!=C.att).map(P).filter(Boolean),cl=(A,B)=>{const ux=B[0]-A[0],uy=B[1]-A[1],L=ux*ux+uy*uy;return opp.some(o=>{const t=((o[0]-A[0])*ux+(o[1]-A[1])*uy)/L;if(t<=.05||t>=.95)return false;return Math.hypot(o[0]-A[0]-t*ux,o[1]-A[1]-t*uy)<1.5})};
    if(fr.c){const c=P(fr.c);const bey=fr.L!=null&&g.to[0]>fr.L+1;ln(c,g.to,bey?'#3ee0ff':'#fff',3,[8,6]);
@@ -196,14 +199,14 @@ function drawClip(cv,C,tt,ghostOn){
  const a=C.fr[i0].ba,b=C.fr[i1].ba||a;if(a){cx.fillStyle='#fff';cx.strokeStyle='#121614';cx.lineWidth=2;cx.beginPath();cx.arc(X((a[0]+(b[0]-a[0])*u)/10),Y((a[1]+(b[1]-a[1])*u)/10),7,0,7);cx.fill();cx.stroke()}
  if(fr.c&&fr.pm[fr.c]&&R[fr.c]){const p=P(fr.c);cx.fillStyle='#fff';cx.font='600 20px Inter';cx.fillText(R[fr.c][2],X(p[0])+20,Y(p[1])+28)}
 }
-function draw(){if(!A)return;drawClip($('c1'),A,t,$('gh').checked);if(B)drawClip($('c2'),B,t-A.ik+B.ik,false);else drawClip($('c2'),null);
+function draw(){if(!A)return;drawClip($('c1'),A,t,$('gh').checked,$('lk').checked);if(B)drawClip($('c2'),B,t-A.ik+B.ik,false,$('lk').checked);else drawClip($('c2'),null);
  $('sl').value=t;$('clock').textContent=nf(((A.fr[Math.round(t)].f-A.key)/10).toFixed(1))+' s'}
 function loop(ts){if(!playing)return;t+=(ts-last)/1000*5*speed;last=ts;if(t>=A.fr.length-1){t=A.fr.length-1;playing=false;$('pp').textContent='▶'}draw();if(playing)requestAnimationFrame(loop)}
 $('pp').onclick=()=>{if(!A)return;playing=!playing;$('pp').textContent=playing?'❚❚':'▶';if(playing){if(t>=A.fr.length-1)t=0;last=performance.now();requestAnimationFrame(loop)}};
 $('sl').oninput=e=>{t=+e.target.value;draw()};
 $('sp').onclick=()=>{speed=speed==1?0.5:speed==0.5?2:1;$('sp').textContent=nf(speed)+'×'};
 $('fr').onclick=()=>{if(A){playing=false;$('pp').textContent='▶';t=A.ik;draw()}};
-$('gh').onchange=draw;
+$('gh').onchange=draw;$('lk').onchange=draw;
 ['fm','ft','fe','fo','fg','fw','fsim'].forEach(id=>$(id).onchange=render);
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setLens(b.dataset.l)};
 $('list').onclick=e=>{const b=e.target.closest('.it');if(b)open(D.items.find(i=>i.c==b.dataset.c&&inL(i)))};
