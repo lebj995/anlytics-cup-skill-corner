@@ -108,7 +108,7 @@ canvas{width:100%;aspect-ratio:105/68;display:block;border-radius:8px;background
 <span><i style="background:var(--red)"></i>linea di pressione</span>
 <span><i style="border-top:2px dashed #fff;height:0"></i>fantasma: spostamento, nuova linea e nuovo collegamento tratteggiati</span>
 <span>palla: pallino bianco bordato</span>
-<span>con "linee solo all'istante chiave" le linee compaiono solo intorno all'istante in cui misuriamo la forma (±0,4 s)</span>
+<span>con "linee solo all'istante chiave" le linee compaiono solo nel fotogramma dell'istante chiave, in cui misuriamo la forma</span>
 </div>
 <p class="note">Squadra in possesso in blu, che attacca verso destra; portatore con l'anello giallo; pressatori con l'anello rosso. Linea libera: nessun avversario entro 1,5 m dal tragitto; collegamento: due opzioni libere a meno di 25 m con il tragitto fra loro libero. Il fantasma è lo spostamento più piccolo (1–5 m, mai in fuorigioco) di un compagno, con i difensori fermi: è un'indicazione da rivedere, non una previsione. La gemella è una situazione reale simile (stessa pressione, posizione, avversari vicini e xPass): il suo esito è un esempio, il numero in alto è la stima su tutte le coppie. Somiglianza alta: entro i vincoli stretti (avversari ±1, avversario più vicino ±2 m, posizione ±10/12 m, xPass ±0,05, distanza ±3 m) e stessa fase (organizzata o no); media: solo una delle due; bassa: solo i vincoli standard.</p>
 </section>
@@ -185,7 +185,7 @@ function drawClip(cv,C,tt,ghostOn,keyOnly){
  tt=Math.max(0,Math.min(C.fr.length-1,tt));const i0=Math.floor(tt),i1=Math.min(C.fr.length-1,i0+1),u=tt-i0,fr=C.fr[Math.round(tt)],R=C.R;
  const P=k=>{const p=C.fr[i0].pm[k],q=C.fr[i1].pm[k]||p;return p?[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u]:null};
  const ln=(a,b,col,w,d)=>{if(!a||!b)return;cx.strokeStyle=col;cx.lineWidth=w;cx.setLineDash(d||[]);cx.beginPath();cx.moveTo(X(a[0]),Y(a[1]));cx.lineTo(X(b[0]),Y(b[1]));cx.stroke();cx.setLineDash([])};
- const showL=!keyOnly||Math.abs(Math.round(tt)-C.ik)<=2;
+ const showL=!keyOnly||Math.round(tt)===C.ik;
  if(fr.L!=null&&showL)ln([fr.L,-34],[fr.L,34],'#e8251a',3,[10,8]);
  if(showL&&fr.c&&fr.o){const c=P(fr.c);(fr.cl||[]).forEach(k=>ln(c,P(k),'rgba(255,255,255,.35)',2,[4,6]));fr.o.forEach(k=>{const b=(fr.b||[]).includes(k);ln(c,P(k),b?'#3ee0ff':'#fff',b?5:3)});(fr.l||[]).forEach(([a,b])=>ln(P(a),P(b),'#ffd84a',4))}
  const g=C.ghost;if(ghostOn&&g&&Math.abs(Math.round(tt)-C.ik)<=3){ln(P(g.pid),g.to,'#fff',2,[6,6]);
