@@ -1,4 +1,4 @@
-data/
+/data/
 outputs/*.parquet
 outputs/*.json
 __pycache__/
