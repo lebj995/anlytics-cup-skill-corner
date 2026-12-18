@@ -67,11 +67,11 @@ For every moment the analyst gets three things:
 *Figure 2. Moment finder, "fan under pressure" lens. Left: a fan that loses the ball; a 3 m move of a teammate (ghost) gives him a clear lane and a link, forming a triangle. Right: its matched twin, a triangle that keeps the ball.*
 
 **Reactive defenders.** Frozen defenders make the ghost optimistic, so we trained a transformer to predict defenders, seeing attackers and ball up to *t* but defenders only up to *t* − 1 s. On 5 held-out matches:
-- it halves constant-velocity error up to 3 s (2.85 vs 5.83 m), equally on training and unseen matches;
+- it halves constant-velocity error up to 3 s (2.85 vs 5.83 m);
 - it reproduces marker co-movement (0.33 vs 0.37 observed);
-- with reacting defenders, a 3 m ghost gains +4.9 instead of +5.7 points of exit probability.
+- with reacting defenders, our ghosts still hold in 97% of fans and 84% of escapes on unseen matches; a 3 m ghost gains +4.9 instead of +5.7 exit-probability points.
 
-The reaction to a teammate moved alone cannot be measured, so it is plausible, not causal.
+The tool shows this reaction. A reaction to a lone move is plausible, not measured.
 
 ## Limitations
 
@@ -82,13 +82,13 @@ The reaction to a teammate moved alone cannot be measured, so it is plausible, n
 
 ## Repository
 
-Run in order after `pip install -r requirements.txt` (about 20 minutes):
+Run in order after `pip install -r requirements.txt`:
 
 1. `src/download.py`: SkillCorner open data into `data/`.
 2. `src/motifs.py`, then `src/matching.py`: snapshots, motifs, main result and robustness (`outputs/results_matching.csv`).
 3. `src/episodes.py`, `src/mechanism.py`, `src/episodes_effects.py`: pressure episodes, link use, option beyond the press.
 4. `src/finder_prep.py`, `src/finder_build.py`, `src/finder_index.py`: moment finder data. Serve `tool/` locally and open `index.html`.
 5. `src/figures.py`: Figures 1 and 2.
-6. `defender_model/`: reactive-defender transformer.
+6. `defender_model/`: reactive-defender transformer, weights and `react.py` (reactions to the ghosts).
 
 Licence: see `LICENSE.md`.
