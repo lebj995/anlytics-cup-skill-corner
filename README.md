@@ -2,6 +2,8 @@
 
 *SkillCorner Analytics Cup 2.0 · 20 A-League 2024/25 matches · tracking and Dynamic Events only*
 
+**Open the moment finder in your browser (nothing to install):** https://lebj995.github.io/anlytics-cup-skill-corner/tool/
+
 ## The question
 
 A player under pressure has two free teammates. If they can also pass to each other, the shape is a **triangle**; if not, a **fan**. Does the shape change what happens next, do players use it, and when does it backfire?
@@ -9,13 +11,13 @@ A player under pressure has two free teammates. If they can also pass to each ot
 ## Definitions
 
 - **Options.** SkillCorner `passing_option` events, at the frame of each possession with the most active options.
-- **Free lane.** No opponent is within 1.5 m of the carrier→option segment in tracking.
+- **Free lane.** No opponent is within 1.5 m of the carrier→option segment.
 - **Link.** Two free options are under 25 m apart and the lane between them is also free.
 - **Shapes.** Triangle: two linked options; fan: no link. With three options: fan, one link, chain, full diamond. **Connected** means more than half of the possible links.
 - **Pressure.** `overall_pressure_start`: medium, high or very high.
 
 ![Figure 1](figures/fig1_motifs.png)
-*Figure 1. The motifs we track and how often each occurs. Fans with three or more options are rare: most multi-option possessions contain at least one link.*
+*Figure 1. The motifs we track and how often each occurs. Fans with three or more options are rare.*
 
 **Method.** One-to-one matching of triangles and fans on exact pressure level and number of free options, plus:
 - mean xPass of the free options (±0.1);
@@ -45,7 +47,7 @@ Bootstrapped intervals; robust means significant in at least 4 of 5 matching ord
 - **Pressers:** opponents within 10 m of the carrier.
 - **Outcome within 8 s:** a *clean exit* (a teammate receives at least 1 m beyond every presser, not under high pressure), a *loss*, or a *neutral* outcome.
 
-In 1,322 organised episodes, each free option beyond the pressure line adds **+9.5 points** of clean exits (±3.7). It survives a permutation test; a placebo with transplanted teammates halves it, so defenders' set-up matters too. The triangle protects; the option beyond gets you out. Such an option exists in 44% of episodes.
+In 1,322 organised episodes, each free option beyond the pressure line adds **+9.5 points** of clean exits (±3.7). It survives a permutation test; a placebo with transplanted teammates halves it, so defenders' set-up matters too. The triangle protects; the option beyond gets you out.
 
 **4. The cost: too much connection removes verticality.**
 Under low pressure, connected shapes break **2.9 fewer lines** (2,392 pairs; −5 to −8 under the physical rule) and play fewer forward passes. With three free options under pressure, 2–3 links break 5.1 fewer lines than 0–1, but not robustly.
@@ -87,7 +89,7 @@ Run in order after `pip install -r requirements.txt`:
 1. `src/download.py`: SkillCorner open data into `data/`.
 2. `src/motifs.py`, then `src/matching.py`: snapshots, motifs, main result and robustness (`outputs/results_matching.csv`).
 3. `src/episodes.py`, `src/mechanism.py`, `src/episodes_effects.py`: pressure episodes, link use, option beyond the press.
-4. `src/finder_prep.py`, `src/finder_build.py`, `src/finder_index.py`: moment finder data. Serve `tool/` locally and open `index.html`.
+4. `src/finder_prep.py`, `src/finder_build.py`, `src/finder_index.py`: moment finder data, already in `tool/data/`. Offline: run `python -m http.server` inside `tool/`, open `localhost:8000`.
 5. `src/figures.py`: Figures 1 and 2.
 6. `defender_model/`: reactive-defender transformer, weights and `react.py` (reactions to the ghosts).
 
