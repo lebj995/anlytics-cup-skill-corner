@@ -1,6 +1,5 @@
 data/
 outputs/*.parquet
 outputs/*.json
-tool/data/
 __pycache__/
 *.pyc
