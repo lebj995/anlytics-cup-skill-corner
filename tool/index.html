@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Trova-momenti: uscita dal pressing</title>
+<title>Moment finder: escaping the press</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f5f4,#111614);--card:light-dark(#fff,#1a201d);--ink:light-dark(#121614,#e9eeeb);--mut:light-dark(#5b6661,#9aa7a1);--line:light-dark(#dfe5e2,#2a332f);--pitch:#1f6b45;--acc:#ffd84a;--red:#e8251a}
@@ -39,20 +39,20 @@ header p{margin:6px 0 12px;opacity:.85;max-width:75ch}
 .kpi b{color:var(--ink)}
 </style>
 <header><div class="w">
-<h1>Trova-momenti: uscita dal pressing</h1>
-<p>Scegli un insight: lo strumento ti porta ai momenti delle partite in cui conta, te li fa rivedere dal tracking e accanto mostra una situazione gemella reale.</p>
+<h1>Moment finder: escaping the press</h1>
+<p>Pick an insight: the tool takes you to the match moments where it matters, replays them from tracking and shows a real twin situation next to each one.</p>
 </div>
 <nav class="tabs" id="tabs" aria-label="Insight"></nav>
 </header>
 <section id="ins"><div><h2 id="ih"></h2><p id="ip"></p></div><div class="big" id="ib"></div></section>
 <div class="bar">
-<select id="fm" aria-label="Partita"><option value="">Tutte le partite</option></select>
-<select id="ft" aria-label="Squadra"><option value="">Tutte le squadre</option></select>
-<select id="fe" aria-label="Esito"></select>
-<label id="lo"><input type="checkbox" id="fo"> Solo possesso organizzato</label>
-<label id="lg"><input type="checkbox" id="fg"> Solo con fantasma</label>
-<label id="lw"><input type="checkbox" id="fw" checked> Solo con gemella</label>
-<label id="ls"><input type="checkbox" id="fsim"> Solo gemelle molto simili</label>
+<select id="fm" aria-label="Match"><option value="">All matches</option></select>
+<select id="ft" aria-label="Team"><option value="">All teams</option></select>
+<select id="fe" aria-label="Outcome"></select>
+<label id="lo"><input type="checkbox" id="fo"> Organised possession only</label>
+<label id="lg"><input type="checkbox" id="fg"> With ghost only</label>
+<label id="lw"><input type="checkbox" id="fw" checked> With twin only</label>
+<label id="ls"><input type="checkbox" id="fsim"> Very similar twins only</label>
 </div>
 <div class="kpi" id="kpi"></div>
 
@@ -83,36 +83,36 @@ canvas{width:100%;aspect-ratio:105/68;display:block;border-radius:8px;background
 .cmp{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}.cmp th,.cmp td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}.cmp th{color:var(--mut);font-weight:500}
 </style>
 <main>
-<div id="list" role="list" aria-label="Momenti"></div>
+<div id="list" role="list" aria-label="Moments"></div>
 <section id="sheet" aria-live="polite">
 <div class="two">
-<div><h3 id="h1">Caricamento…</h3><p class="s" id="s1"></p><canvas id="c1" width="1050" height="680" aria-label="Il momento"></canvas><p class="res" id="r1"></p></div>
-<div id="twbox"><h3>Situazione gemella</h3><p class="s" id="s2"></p><canvas id="c2" width="1050" height="680" aria-label="La situazione gemella"></canvas><p class="res" id="r2"></p></div>
+<div><h3 id="h1">Loading…</h3><p class="s" id="s1"></p><canvas id="c1" width="1050" height="680" aria-label="The moment"></canvas><p class="res" id="r1"></p></div>
+<div id="twbox"><h3>Twin situation</h3><p class="s" id="s2"></p><canvas id="c2" width="1050" height="680" aria-label="The twin situation"></canvas><p class="res" id="r2"></p></div>
 </div>
 <div class="ctl">
-<button id="pp" aria-label="Riproduci">▶</button>
-<input type="range" id="sl" min="0" max="45" value="0" step="0.05" aria-label="Tempo">
+<button id="pp" aria-label="Play">▶</button>
+<input type="range" id="sl" min="0" max="45" value="0" step="0.05" aria-label="Time">
 <span id="clock"></span>
 <button id="sp">1×</button>
-<button id="fr">Vai all'istante chiave</button>
-<select id="gh" aria-label="Fantasma"><option value="r">Fantasma: difensori reattivi</option><option value="f">Fantasma: difensori fermi</option><option value="">Nessun fantasma</option></select>
-<label><input type="checkbox" id="lk"> Linee solo all'istante chiave</label>
+<button id="fr">Go to key instant</button>
+<select id="gh" aria-label="Ghost"><option value="r">Ghost: reacting defenders</option><option value="f">Ghost: static defenders</option><option value="">No ghost</option></select>
+<label><input type="checkbox" id="lk"> Lines only at key instant</label>
 </div>
 <p class="note" id="gtxt"></p>
 <p class="note" id="gtx2" style="color:var(--ink)"></p>
 <div id="cmp"></div>
 <div class="leg">
-<span><i style="background:#fff"></i>linea libera dal portatore</span>
-<span><i style="background:var(--acc)"></i>collegamento fra opzioni</span>
-<span><i style="background:#3ee0ff"></i>opzione libera oltre la pressione</span>
-<span><i style="background:var(--red)"></i>linea di pressione</span>
-<span><i style="border-top:2px dashed #fff;height:0"></i>fantasma: spostamento, nuova linea e nuovo collegamento tratteggiati</span>
-<span>palla: pallino bianco bordato</span>
-<span><i style="background:#ff9f1c"></i>reazione prevista dei difensori dopo 1 s (cerchio tratteggiato: posizione prevista)</span>
-<span>con "linee solo all'istante chiave" le linee compaiono solo nel fotogramma dell'istante chiave, in cui misuriamo la forma</span>
+<span><i style="background:#fff"></i>free lane from the carrier</span>
+<span><i style="background:var(--acc)"></i>link between options</span>
+<span><i style="background:#3ee0ff"></i>free option beyond the pressure line</span>
+<span><i style="background:var(--red)"></i>pressure line</span>
+<span><i style="border-top:2px dashed #fff;height:0"></i>ghost: move, new lane and new link dashed</span>
+<span>ball: outlined white dot</span>
+<span><i style="background:#ff9f1c"></i>predicted defender reaction after 1 s (dashed circle: predicted position)</span>
+<span>with "lines only at key instant", lines appear only on the key-instant frame, where the shape is measured</span>
 </div>
-<p class="note">Squadra in possesso in blu, che attacca verso destra; portatore con l'anello giallo; pressatori con l'anello rosso. Linea libera: nessun avversario entro 1,5 m dal tragitto; collegamento: due opzioni libere a meno di 25 m con il tragitto fra loro libero. Il fantasma è lo spostamento più piccolo (1–5 m, mai in fuorigioco) di un compagno, con i difensori fermi: è un'indicazione da rivedere, non una previsione. La gemella è una situazione reale simile (stessa pressione, posizione, avversari vicini e xPass): il suo esito è un esempio, il numero in alto è la stima su tutte le coppie. Somiglianza alta: entro i vincoli stretti (avversari ±1, avversario più vicino ±2 m, posizione ±10/12 m, xPass ±0,05, distanza ±3 m) e stessa fase (organizzata o no); media: solo una delle due; bassa: solo i vincoli standard.</p>
-<p class="note">Difensori reattivi: il modello "ancorato" (transformer addestrato sul tracking di 13 partite, verificato su 5 mai viste) prevede dove sarebbero i difensori dopo 1 s se il compagno facesse la corsa del fantasma; in arancione la differenza rispetto a quello che prevede senza fantasma. Le linee del fantasma vengono ricontrollate con i difensori spostati. È una <b>reazione plausibile</b>, non una misura: spostando un solo attaccante il marcatore segue circa il 12% dello spostamento, meno del 37% osservato nei dati, quindi la reazione vera potrebbe essere più forte.</p>
+<p class="note">Team in possession in blue, attacking to the right; carrier with the yellow ring; pressers with the red ring. Free lane: no opponent within 1.5 m of the path; link: two free options less than 25 m apart with a free path between them. The ghost is the smallest move (1–5 m, never offside, ending unmarked) of one teammate: a fix to review, not a prediction. The twin is a similar real situation (same pressure, position, nearby opponents and xPass): its outcome is an example, the number at the top is the estimate over all pairs. High similarity: within the strict constraints (opponents ±1, nearest opponent ±2 m, position ±10/12 m, xPass ±0.05, distance ±3 m) and same phase (organised or not); medium: only one of the two; low: standard constraints only.</p>
+<p class="note">Reacting defenders: the "anchored" model (a transformer trained on tracking from 13 matches, tested on 5 unseen ones) predicts where the defenders would be 1 s later if the teammate made the ghost's run; orange shows the difference from its prediction without the ghost. The ghost's lanes are rechecked against the moved defenders. It is a <b>plausible reaction</b>, not a measurement: when a single attacker is moved, the marker follows about 12% of the move, less than the 37% observed in the data, so the real reaction could be stronger.</p>
 </section>
 </main>
 
@@ -120,26 +120,30 @@ canvas{width:100%;aspect-ratio:105/68;display:block;border-radius:8px;background
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const nf=v=>String(v).replace('.',',');
-const ci=e=>`${nf(e.est>0?'+'+e.est:e.est)} punti`;
+const nf=v=>String(v);
+const tt=s=>String(s??'').replace(/^1T /,'1H ').replace(/^2T /,'2H ');
+const sh=s=>String(s??'').replace(/(\d+) opzioni? libere?/,(m,n)=>n+(n=='1'?' free option':' free options')).replace(/(\d+) collegament[oi]/,(m,n)=>n+(n=='1'?' link':' links'));
+const ES={'uscita pulita':'clean exit','uscita sotto pressione':'exit under pressure','persa':'ball lost','neutra':'neutral'},es=s=>ES[s]||s||'';
+const SIM={alta:'high',media:'medium',bassa:'low'},sm=s=>SIM[s]||s||'–';
+const ci=e=>`${nf(e.est>0?'+'+e.est:e.est)} pp`;
 let RX={};let D=null,lens='L1',cur=null,A=null,B=null,t=0,playing=false,speed=1,last=0;const cache={};
 const LENS={
- L1:{tab:'Ventaglio sotto pressione',h:'Sotto pressione il triangolo perde meno palla del ventaglio',
-  p:'Momenti con 2 opzioni libere non collegate (ventaglio) sotto pressione media o alta. Il fantasma mostra il compagno che, spostandosi, avrebbe collegato le opzioni; la gemella è il triangolo accoppiato a questo ventaglio nell\'analisi.',
-  big:e=>`<b>${ci(e.L1)}</b><span>palla persa, triangolo contro ventaglio<br>intervallo ${nf(e.L1.lo)} / ${nf(e.L1.hi)} · ${e.L1.pairs} coppie</span>`,
-  ex:[['loss','Solo palla persa'],['','Tutti gli esiti'],['a5','Avversario in possesso entro 5 s']],ghost:true,twin:true},
- L2:{tab:'Opzione oltre la pressione',h:'Per uscire dal pressing serve un\'opzione libera oltre la linea di pressione',
-  p:'Episodi di pressione nella propria metà campo finiti senza uscita (8 s). Il fantasma mostra lo spostamento che avrebbe creato un\'opzione libera oltre la pressione; la gemella è un episodio simile in cui l\'opzione oltre c\'era ed è stata usata (associazione, non effetto causale).',
-  big:e=>`<b>${ci(e.L2)}</b><span>uscite pulite per ogni opzione oltre<br>intervallo ${nf(e.L2.lo)} / ${nf(e.L2.hi)} · ${e.L2.n} episodi organizzati</span>`,
-  ex:[['','Tutti gli esiti'],['persa','Palla persa'],['neutra','Neutra'],['nonusata','Opzione oltre c\'era ma non usata'],['assente','Nessuna opzione oltre']],ghost:true,twin:true},
- L3:{tab:'Troppa connessione',h:'Forme molto collegate superano meno linee',
-  p:'Forme molto collegate che non hanno superato linee: 3 opzioni libere con 2–3 collegamenti sotto pressione, oppure pressione bassa. La gemella è la forma meno collegata accoppiata nell\'analisi (per la pressione bassa: solo esempi in cui la gemella ha superato una linea).',
-  big:e=>`<b>${ci(e.L3a)}</b><span>linee superate, 3 linee sotto pressione (${e.L3a.pairs} coppie)<br>pressione bassa: ${ci(e.L3b)} (${e.L3b.pairs} coppie)</span>`,
-  ex:[['','Entrambi i casi'],['L3a','3 linee sotto pressione'],['L3b','Pressione bassa']],ghost:false,twin:true},
- L4:{tab:'Il terzo uomo',h:'Quando la linea fra due compagni è libera, viene usata',
-  p:'Esempi positivi sotto pressione: il portatore passa ad A, A gioca subito a B lungo un collegamento libero (terzo uomo). Con la linea A–B libera, A passa a B molto più spesso, alla stessa distanza.',
-  big:e=>`<b>${ci(e.L4)}</b><span>probabilità che A passi a B<br>intervallo ${nf(e.L4.lo)} / ${nf(e.L4.hi)}</span>`,
-  ex:[['','Tutti']],ghost:false,twin:false}};
+ L1:{tab:'Fan under pressure',h:'Under pressure, triangles lose the ball less often than fans',
+  p:'Moments with 2 free options that are not linked (a fan) under medium or high pressure. The ghost shows the teammate whose move would have linked the options; the twin is the triangle matched to this fan in the analysis.',
+  big:e=>`<b>${ci(e.L1)}</b><span>ball lost, triangle vs fan<br>95% interval ${nf(e.L1.lo)} / ${nf(e.L1.hi)} · ${e.L1.pairs} pairs</span>`,
+  ex:[['loss','Ball lost only'],['','All outcomes'],['a5','Opponent in possession within 5 s']],ghost:true,twin:true},
+ L2:{tab:'Option beyond the press',h:'To escape the press you need a free option beyond the pressure line',
+  p:'Pressure episodes in the team\'s own half that ended without an exit (8 s). The ghost shows the move that would have created a free option beyond the pressure line; the twin is a similar episode where such an option existed and was used (an association, not a causal effect).',
+  big:e=>`<b>${ci(e.L2)}</b><span>clean exits for each option beyond<br>95% interval ${nf(e.L2.lo)} / ${nf(e.L2.hi)} · ${e.L2.n} organised episodes</span>`,
+  ex:[['','All outcomes'],['persa','Ball lost'],['neutra','Neutral'],['nonusata','Option beyond existed but was not used'],['assente','No option beyond']],ghost:true,twin:true},
+ L3:{tab:'Too much connection',h:'Highly connected shapes break fewer lines',
+  p:'Highly connected shapes that broke no line: 3 free options with 2–3 links under pressure, or low pressure. The twin is the less connected shape matched in the analysis (for low pressure: only examples where the twin broke a line).',
+  big:e=>`<b>${ci(e.L3b)}</b><span>lines broken, low pressure (${e.L3b.pairs} pairs)<br>3 options under pressure: ${ci(e.L3a)} (${e.L3a.pairs} pairs, not robust)</span>`,
+  ex:[['','Both cases'],['L3a','3 options under pressure'],['L3b','Low pressure']],ghost:false,twin:true},
+ L4:{tab:'Third man',h:'When the lane between two teammates is free, it gets used',
+  p:'Positive examples under pressure: the carrier passes to A, and A plays straight on to B along a free link (third man). With the A–B lane free, A passes to B much more often, at the same distance.',
+  big:e=>`<b>${ci(e.L4)}</b><span>probability that A passes to B<br>95% interval ${nf(e.L4.lo)} / ${nf(e.L4.hi)}</span>`,
+  ex:[['','All']],ghost:false,twin:false}};
 function inL(i){return lens=='L3'?(i.L=='L3a'||i.L=='L3b'):i.L==lens}
 function tabs(){$('tabs').innerHTML=Object.entries(LENS).map(([k,v])=>`<button data-l="${k}" class="${k==lens?'on':''}">${esc(v.tab)}</button>`).join('')}
 function setLens(k){lens=k;cur=null;tabs();const L=LENS[k];$('ih').textContent=L.h;$('ip').textContent=L.p;$('ib').innerHTML=L.big(D.eff);
@@ -150,37 +154,37 @@ function filt(){
  return D.items.filter(i=>inL(i)&&(!fm||i.m==fm)&&(!ft||i.team==ft)&&(!fo||i.org)&&(!fg||i.ghost)&&(!fw||i.tw)&&(!fsim||i.sim=='alta')&&(
   !fe||(lens=='L1'?(fe=='loss'?i.loss:i.a5):lens=='L2'?(fe=='nonusata'?i.nb>0:fe=='assente'?i.nb==0:i.esito==fe):lens=='L3'?i.L==fe:true)));
 }
-function outc(i){if(i.L=='L1')return i.loss?['palla persa','bad']:i.a5?['avversario entro 5 s','bad']:['palla tenuta','good'];
- if(i.L=='L2')return[i.esito+(i.tp!=null?' '+nf(i.tp)+' s':''),i.esito=='persa'?'bad':''];
- if(i.L[1]=='3')return['nessuna linea superata',''];return['terzo uomo','good']}
+function outc(i){if(i.L=='L1')return i.loss?['ball lost','bad']:i.a5?['opponent within 5 s','bad']:['ball kept','good'];
+ if(i.L=='L2')return[es(i.esito)+(i.tp!=null?' '+nf(i.tp)+' s':''),i.esito=='persa'?'bad':''];
+ if(i.L[1]=='3')return['no line broken',''];return['third man','good']}
 function render(){
  const L=filt();const all=D.items.filter(inL);
- let k=`<b>${L.length}</b> momenti su ${all.length}`;
- if(lens=='L1'){const w=L.filter(i=>i.tw);k+=` · in questi ventagli palla persa <b>${Math.round(100*w.filter(i=>i.loss).length/Math.max(1,w.length))}%</b>, nelle loro gemelle triangolo <b>${Math.round(100*w.filter(i=>i.tw_loss).length/Math.max(1,w.length))}%</b>`}
+ let k=`<b>${L.length}</b> moments of ${all.length}`;
+ if(lens=='L1'){const w=L.filter(i=>i.tw);k+=` · ball lost in these fans <b>${Math.round(100*w.filter(i=>i.loss).length/Math.max(1,w.length))}%</b>, in their triangle twins <b>${Math.round(100*w.filter(i=>i.tw_loss).length/Math.max(1,w.length))}%</b>`}
  $('kpi').innerHTML=k;
- $('list').innerHTML=L.length?L.slice(0,400).map(i=>{const[o,c]=outc(i);return`<button class="it" data-c="${esc(i.c)}"><span class="a"><span>${esc(i.t)} · ${esc(i.car)}</span><span class="chip ${c}">${esc(o)}</span></span><span class="b">${esc(i.team)} · ${esc(i.lab)}${i.ghost?' · fantasma':''}${i.sim?' · gemella '+i.sim:''}</span></button>`}).join('')+(L.length>400?'<p class="note" style="padding:0 12px 10px">Mostrati i primi 400: restringi i filtri.</p>':''):'<p id="empty" style="padding:12px">Nessun momento con questi filtri.</p>';
+ $('list').innerHTML=L.length?L.slice(0,400).map(i=>{const[o,c]=outc(i);return`<button class="it" data-c="${esc(i.c)}"><span class="a"><span>${esc(tt(i.t))} · ${esc(i.car)}</span><span class="chip ${c}">${esc(o)}</span></span><span class="b">${esc(i.team)} · ${esc(i.lab)}${i.ghost?' · ghost':''}${i.sim?' · twin '+sm(i.sim):''}</span></button>`}).join('')+(L.length>400?'<p class="note" style="padding:0 12px 10px">Showing the first 400: narrow the filters.</p>':''):'<p id="empty" style="padding:12px">No moments with these filters.</p>';
  if(L.length&&(!cur||!L.includes(cur)))open(L[0]);
 }
 async function clip(c){const m=c.split('_')[0];if(!cache[m])cache[m]=await (await fetch(`data/${m}.json`)).json();const md=cache[m],x=md.clips[c];if(!x.pm0){x.fr.forEach(f=>{f.pm={};f.p.forEach(([k,a,b])=>f.pm[k]=[a/10,b/10])});x.ik=Math.max(0,x.fr.findIndex(f=>f.f>=x.key));x.pm0=1}x.R=md.roster;return x}
 async function open(i){
  cur=i;document.querySelectorAll('.it').forEach(b=>b.classList.toggle('on',b.dataset.c==i.c));
- $('h1').textContent=`${i.team}: ${i.car}, ${i.t}`;$('s1').textContent=i.lab+(i.shape?' · '+i.shape:'')+(i.perc?' · '+i.perc:'');
- const[o]=outc(i);$('r1').textContent='Esito: '+o+(i.L[1]=='3'?'':'');
+ $('h1').textContent=`${i.team}: ${i.car}, ${tt(i.t)}`;$('s1').textContent=i.lab+(i.shape?' · '+sh(i.shape):'')+(i.perc?' · '+i.perc:'');
+ const[o]=outc(i);$('r1').textContent='Outcome: '+o+(i.L[1]=='3'?'':'');
  A=await clip(i.c);B=null;
- if(LENS[lens].twin&&i.tw){B=await clip(i.tw);$('s2').textContent=`${i.tw_team}: ${i.tw_car}, ${i.tw_t} · ${i.tw_lab}`+(i.tw_shape?' · '+i.tw_shape:'');
-  $('r2').textContent=i.L=='L1'?'Esito con il triangolo: '+(i.tw_loss?'palla persa':i.tw_a5?'avversario entro 5 s':'palla tenuta'):i.L=='L2'?`Esito: ${i.tw_esito} (${i.tw_nb} opzioni oltre)`:'Esito: '+(i.tw_lb?'linea superata':'nessuna linea superata')}
- else if(LENS[lens].twin){$('s2').textContent='Nessuna gemella abbastanza simile per questo momento.';$('r2').textContent=''}
+ if(LENS[lens].twin&&i.tw){B=await clip(i.tw);$('s2').textContent=`${i.tw_team}: ${i.tw_car}, ${tt(i.tw_t)} · ${i.tw_lab}`+(i.tw_shape?' · '+sh(i.tw_shape):'');
+  $('r2').textContent=i.L=='L1'?'Outcome with the triangle: '+(i.tw_loss?'ball lost':i.tw_a5?'opponent within 5 s':'ball kept'):i.L=='L2'?`Outcome: ${es(i.tw_esito)} (${i.tw_nb} ${i.tw_nb==1?'option':'options'} beyond)`:'Outcome: '+(i.tw_lb?'line broken':'no line broken')}
+ else if(LENS[lens].twin){$('s2').textContent='No twin similar enough for this moment.';$('r2').textContent=''}
  if(i.L=='L2'&&i.nb>0)A.ghost=null;
  A.rxd=A.ghost?RX[i.c]||null:null;
- {const r=A.rxd;$('gtx2').innerHTML=!LENS[lens].ghost||!A.ghost||!r?'':(i.L=='L1'?`<b>Difensori reattivi:</b> con la reazione prevista il triangolo del fantasma ${r.ok?'regge':'non regge: la reazione chiude la linea o il collegamento'}.`:`<b>Difensori reattivi:</b> con la reazione prevista l'opzione oltre la pressione ${r.ok?'resta libera':'si chiude'}.`)+(r.test?' (partita mai vista dal modello)':'')}
- const g=A.ghost;$('gtxt').textContent=!LENS[lens].ghost?'':g?`Fantasma: ${A.R[g.pid]?A.R[g.pid][2]:''} spostato di ${g.d} m all'istante chiave `+(i.L=='L1'?'avrebbe avuto una linea libera e un collegamento con un\'altra opzione: triangolo.':'avrebbe creato un\'opzione libera oltre la pressione.'):(i.L=='L2'&&i.nb>0)?'Fantasma: non serve, l\'opzione libera oltre la pressione c\'era già. Qui conta la scelta del portatore.':'Fantasma: nessuno spostamento di 5 m o meno, senza fuorigioco, avrebbe cambiato la situazione.';
+ {const r=A.rxd;$('gtx2').innerHTML=!LENS[lens].ghost||!A.ghost||!r?'':(i.L=='L1'?`<b>Reacting defenders:</b> with the predicted reaction, the ghost's triangle ${r.ok?'still holds':'does not hold: the reaction closes the lane or the link'}.`:`<b>Reacting defenders:</b> with the predicted reaction, the option beyond the pressure line ${r.ok?'stays free':'closes'}.`)+(r.test?' (a match the model never saw)':'')}
+ const g=A.ghost;$('gtxt').textContent=!LENS[lens].ghost?'':g?`Ghost: ${A.R[g.pid]?A.R[g.pid][2]:''}, moved ${g.d} m at the key instant, `+(i.L=='L1'?'would have had a free lane and a link to another option: a triangle.':'would have created a free option beyond the pressure line.'):(i.L=='L2'&&i.nb>0)?'Ghost: not needed, a free option beyond the pressure line already existed. Here the carrier\'s choice is what matters.':'Ghost: no move of 5 m or less, without going offside, would have changed the situation.';
  cmp(i);
  $('sl').max=A.fr.length-1;t=A.ik;playing=false;$('pp').textContent='▶';draw();
 }
-function cmp(i){const P=['','media','alta','molto alta'],ph=s=>({build_up:'costruzione',create:'creazione',finish:'rifinitura',direct:'gioco diretto',chaotic:'caotica',transition:'transizione',quick_break:'ripartenza',set_play:'palla inattiva',disruption:'interruzione'}[s]||s||'–');
+function cmp(i){const P=['','medium','high','very high'],ph=s=>({build_up:'build-up',create:'creation',finish:'finishing',direct:'direct play',chaotic:'chaotic',transition:'transition',quick_break:'quick break',set_play:'set play',disruption:'disruption'}[s]||s||'–');
  if(!i.v||!i.tv||!LENS[lens].twin){$('cmp').innerHTML='';return}
- const rows=[['Pressione',v=>P[v.p]||'bassa'],['Avversari entro 10 m',v=>v.o],['Avversario più vicino',v=>nf(v.dn)+' m'],['Posizione x, y',v=>nf(v.x)+', '+nf(v.y)],['xPass medio',v=>v.xp==null?'–':nf(v.xp)],[i.L=='L2'?'Opzioni oltre':'Distanza media opzioni',v=>i.L=='L2'?v.nb:nf(v.dc)+' m'],['Fase',v=>ph(v.ph)]];
- $('cmp').innerHTML=`<table class="cmp"><thead><tr><th>Somiglianza: <b>${esc(i.sim)}</b></th><th>Momento</th><th>Gemella</th></tr></thead><tbody>${rows.map(([l,f])=>`<tr><td>${esc(l)}</td><td>${esc(f(i.v))}</td><td>${esc(f(i.tv))}</td></tr>`).join('')}</tbody></table>`}
+ const rows=[['Pressure',v=>P[v.p]||'low'],['Opponents within 10 m',v=>v.o],['Nearest opponent',v=>nf(v.dn)+' m'],['Position x, y',v=>nf(v.x)+', '+nf(v.y)],['Mean xPass',v=>v.xp==null?'–':nf(v.xp)],[i.L=='L2'?'Options beyond':'Mean option distance',v=>i.L=='L2'?v.nb:nf(v.dc)+' m'],['Phase',v=>ph(v.ph)]];
+ $('cmp').innerHTML=`<table class="cmp"><thead><tr><th>Similarity: <b>${esc(sm(i.sim))}</b></th><th>Moment</th><th>Twin</th></tr></thead><tbody>${rows.map(([l,f])=>`<tr><td>${esc(l)}</td><td>${esc(f(i.v))}</td><td>${esc(f(i.tv))}</td></tr>`).join('')}</tbody></table>`}
 function pitch(cx){cx.fillStyle='#1f6b45';cx.fillRect(0,0,1050,680);cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=2;const X=x=>(x+52.5)*10,Y=y=>(34-y)*10;
  cx.strokeRect(1,1,1048,678);cx.beginPath();cx.moveTo(525,0);cx.lineTo(525,680);cx.stroke();cx.beginPath();cx.arc(525,340,91.5,0,7);cx.stroke();
  cx.strokeRect(0,Y(20.15),165,403);cx.strokeRect(X(36),Y(20.15),165,403);cx.strokeRect(0,Y(9.16),55,183);cx.strokeRect(X(47),Y(9.16),55,183)}
@@ -202,8 +206,8 @@ function drawClip(cv,C,tt,ghostOn,keyOnly){const rea=ghostOn=='r'&&C.ghost&&C.rx
   cx.fillStyle=h?'#fff':'#121614';cx.font='600 14px Inter';cx.textAlign='center';cx.fillText(r?r[1]:'',X(p[0]),Y(p[1])+5);cx.textAlign='left'});
  if(rea){let big=null;Object.entries(RXc).forEach(([k,[dx,dy]])=>{const p=P(k),m=Math.hypot(dx,dy);if(!p||m<0.1)return;const q=[p[0]+dx,p[1]+dy];
    cx.strokeStyle='#ff9f1c';cx.lineWidth=3;cx.setLineDash([4,3]);cx.beginPath();cx.arc(X(q[0]),Y(q[1]),15,0,7);cx.stroke();cx.setLineDash([]);ln(p,q,'#ff9f1c',3);if(!big||m>big[1])big=[q,m]});
-  if(big){cx.fillStyle='#ff9f1c';cx.font='600 18px Inter';cx.fillText(`reazione ${nf(big[1].toFixed(1))} m`,X(big[0][0])+18,Y(big[0][1])+22)}
-  cx.fillStyle='#fff';cx.font='600 20px Inter';cx.fillText(C.rxd.ok?'con la reazione dei difensori il fantasma regge':'con la reazione dei difensori il fantasma non regge',16,30)}
+  if(big){cx.fillStyle='#ff9f1c';cx.font='600 18px Inter';cx.fillText(`reaction ${nf(big[1].toFixed(1))} m`,X(big[0][0])+18,Y(big[0][1])+22)}
+  cx.fillStyle='#fff';cx.font='600 20px Inter';cx.fillText(C.rxd.ok?'with defenders reacting, the ghost still holds':'with defenders reacting, the ghost does not hold',16,30)}
  const a=C.fr[i0].ba,b=C.fr[i1].ba||a;if(a){cx.fillStyle='#fff';cx.strokeStyle='#121614';cx.lineWidth=2;cx.beginPath();cx.arc(X((a[0]+(b[0]-a[0])*u)/10),Y((a[1]+(b[1]-a[1])*u)/10),7,0,7);cx.fill();cx.stroke()}
  if(fr.c&&fr.pm[fr.c]&&R[fr.c]){const p=P(fr.c);cx.fillStyle='#fff';cx.font='600 20px Inter';cx.fillText(R[fr.c][2],X(p[0])+20,Y(p[1])+28)}
 }
@@ -222,7 +226,7 @@ pitch($('c1').getContext('2d'));pitch($('c2').getContext('2d'));
 fetch('data/react.json').then(r=>r.json()).then(r=>{RX=r;if(A&&cur&&A.ghost){A.rxd=RX[cur.c]||null;draw()}}).catch(()=>{});
 fetch('data/index.json').then(r=>r.json()).then(d=>{D=d;
  const M={};d.items.forEach(i=>M[i.m]=i.lab);$('fm').innerHTML+=Object.entries(M).sort((a,b)=>a[1]<b[1]?-1:1).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('');
- $('ft').innerHTML+=[...new Set(d.items.map(i=>i.team))].sort().map(v=>`<option>${esc(v)}</option>`).join('');setLens('L1')}).catch(()=>{$('h1').textContent='Impossibile caricare i dati.'});
+ $('ft').innerHTML+=[...new Set(d.items.map(i=>i.team))].sort().map(v=>`<option>${esc(v)}</option>`).join('');setLens('L1')}).catch(()=>{$('h1').textContent='Could not load the data. Reload the page.'});
 }
 </script>
 </body>
